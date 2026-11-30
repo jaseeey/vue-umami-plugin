@@ -1,6 +1,6 @@
 {
   "name": "@jaseeey/vue-umami-plugin",
-  "version": "1.7.2",
+  "version": "1.7.3",
   "description": "A plugin designed for Vue 3 which enables the use of Umami Analytics",
   "license": "MIT",
   "author": "Jason Ilicic <me@jasey.io>",
@@ -45,11 +45,11 @@
     "dist"
   ],
   "devDependencies": {
-    "@vitest/coverage-v8": "^5.1.0",
-    "jsdom": "^31.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0",
-    "vue": "^3.5.45"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.46"
   },
   "scripts": {
     "clean": "node scripts/build/clean-dist.js",
