@@ -46,10 +46,10 @@
   ],
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.1.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
-    "vue": "^3.5.46"
+    "vue": "^3.5.47"
   },
   "scripts": {
     "clean": "node scripts/build/clean-dist.js",
