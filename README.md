@@ -11,6 +11,7 @@ This plugin is not an official Umami library.
 - **Lazy Loading:** The Umami script is loaded only when the document is ready, ensuring minimal impact on performance.
 - **Queue System:** Events are queued until the Umami script is loaded, with the oldest items dropped once the configurable queue limit is reached.
 - **Full Tracker Configuration:** Forward any Umami tracker option (custom host, allowed domains, Core Web Vitals performance tracking, and more) to the injected script via `extraDataAttributes`.
+- **Session Replays:** Opt-in injection of Umami's session replay recorder for replays and heatmaps, with its own source and attribute configuration.
 
 ## Requirements
 
@@ -69,6 +70,10 @@ app.use(
         // Optional, defaults to false. When true, logs successful
         // plugin load events to the console.
         // debug: false,
+        // Optional, defaults to false. When true, injects Umami's session
+        // replay recorder (recorder.js) after the tracker loads. See
+        // "Session replays and heatmaps" below.
+        // replays: false,
         // Optional, defaults to 100 (must be >= 1):
         // oldest queued events are dropped if the limit is reached,
         // including calls queued before installation.
@@ -255,9 +260,22 @@ the complete list.
 | `data-do-not-track`   | Respect the visitor's browser Do Not Track setting.                                           | v2.17   |
 | `data-before-send`    | Name of a global function called to inspect, modify, or cancel each payload before it's sent. | v2.18   |
 | `data-performance`    | Collect [Core Web Vitals](https://web.dev/articles/vitals) from your visitors' browsers.     | **v3.1** |
+| `data-distinct-id`      | Set a distinct ID for the visitor when the page loads, tying the first page view to the user. | v3.4    |
+| `data-salt`             | Value mixed into the server's session salt; changing it starts new sessions.                   | v3.5    |
+| `data-salt-rotation`    | Rotate the session salt automatically (`hourly`, `daily`, `weekly`, or `monthly`).             | v3.5    |
+| `data-errors`           | Capture uncaught JavaScript exceptions and unhandled promise rejections.                       | v3.5    |
+| `data-release`          | Release or version attached to captured errors (requires `data-errors`).                       | v3.5    |
+| `data-environment`      | Environment attached to captured errors; defaults to `production` (requires `data-errors`).    | v3.5    |
+| `data-fetch-credentials`| `credentials` mode (`omit` by default, or `include`) for tracker requests.                     | v3.0.1  |
 
 > **Note:** Values are always strings, so booleans must be passed as `'true'` or
 > `'false'`, e.g. `'data-do-not-track': 'true'`.
+
+> **Note:** Since v3.5, the same options can also be set through a
+> `window.umamiConfig` object instead of data attributes. The plugin's
+> `extraDataAttributes` remain the recommended path: script-tag attributes
+> always take precedence over `window.umamiConfig`, and Umami versions
+> before v3.5 do not support `umamiConfig` at all.
 
 ### Plugin-specific behaviour
 
@@ -365,6 +383,57 @@ Remove it to track your visits again:
 localStorage.removeItem('umami.disabled');
 ```
 
+## Session replays and heatmaps
+
+Since Umami **v3.1**, session replays let you watch recordings of real visitor
+sessions, and since **v3.2**, heatmaps are available too. Both use a second
+script — the Umami *recorder* (`recorder.js`) — served next to the tracker with
+the same website ID. The plugin can inject it for you:
+
+```javascript
+app.use(
+    VueUmamiPlugin({
+        websiteID: 'YOUR_UMAMI_WEBSITE_ID',
+        router,
+        replays: true,
+    })
+);
+```
+
+With `replays: true`, the plugin injects the recorder script (`recorder.js`
+next to your `scriptSrc`) after the tracker loads, carrying the same
+`websiteID`. Use `recorderSrc` to point at a recorder hosted somewhere else,
+and `recorderDataAttributes` to forward extra `data-*` attributes to the
+recorder script (for example `data-host-url`). The tracker and the recorder are
+configured independently: turning one off never affects the other.
+
+Replay behaviour is configured per website in the Umami dashboard, not in your
+app: open **Websites → (your site) → Replays & Heatmaps**, enable Replays
+and/or Heatmaps, and set the sample rate (default `0.15`), mask level
+(`moderate` masks input fields, `strict` masks all text), max duration
+(default 5 minutes), and a CSS block selector for elements that should never be
+recorded.
+
+> **Important:** the recorder needs an active tracker session. It waits for the
+> tracker's session cache, which is only established once a page view or event
+> has been sent — so keep page-view tracking enabled (the `router` option,
+> `autoTrack`, or manual `trackUmamiPageView` calls) alongside `replays: true`.
+> Replays require Umami v3.1 or later (included when self-hosting; Umami Cloud
+> requires the Business or Enterprise plan).
+
+### Privacy considerations
+
+Session recordings capture the rendered DOM. Before enabling replays:
+
+- Set the mask level appropriately and use a block selector for sensitive
+  widgets (payment forms, chat, account details).
+- Update your privacy policy to mention session recording where required.
+- If you need strict per-screen control — for example, recording only on
+  approved pages, or scrubbing identifiers from recording payloads before they
+  are sent — inject the recorder script yourself instead of using the `replays`
+  option, and gate or scrub payloads in your own code. The plugin deliberately
+  leaves that application-specific privacy logic to you.
+
 ## Single-page application tracking
 
 The plugin defaults to `autoTrack: false` so Vue Router integration (via `router.afterEach`) remains the single source of truth for page views. This is the recommended configuration for most single-page applications.
@@ -390,6 +459,9 @@ Initializes the Umami tracking plugin with specified options.
         - `debug` (Boolean, optional): Logs successful plugin load events to the console when set to `true`. Default: `false`.
         - `maxQueuedEvents` (Number, optional): Maximum number of queued calls kept while `window.umami` is unavailable. Oldest items are dropped when the limit is reached, including if installation lowers the cap below calls already queued. Default: `100`.
         - `extraDataAttributes` (Object, optional): Additional `data-*` attributes to apply to the injected Umami `<script>` element. These are applied after the default attributes; `data-auto-track` can be overridden here only when `autoTrack` is not explicitly set, while `data-website-id` is always taken from `websiteID` and cannot be overridden. Non-`data-*` keys are ignored. Defaults to `{}`. See [Tracker Configuration](#tracker-configuration) for the supported options and examples.
+        - `replays` (Boolean, optional): When `true`, injects Umami's session replay recorder (`recorder.js`) after the tracker loads, enabling session replays (Umami v3.1+) and heatmaps (v3.2+). Replay settings (sample rate, mask level, max duration, block selector) are configured per website in the Umami dashboard. Default: `false`. See [Session replays and heatmaps](#session-replays-and-heatmaps).
+        - `recorderSrc` (String, optional): Explicit recorder script URL; only used when `replays` is `true`. Defaults to `recorder.js` in the same directory as `scriptSrc`. An invalid URL logs a warning and skips recorder injection.
+        - `recorderDataAttributes` (Object, optional): Extra `data-*` attributes applied to the injected recorder script (for example `data-host-url`). `data-website-id` and the recorder's plugin marker cannot be overridden; non-`data-*` keys are ignored. Defaults to `{}`.
 
 Invalid `autoTrack` values are treated as `false`, and invalid `maxQueuedEvents` values fall back to the default limit of `100`.
 
