@@ -104,4 +104,67 @@ describe('session replay recorder', () => {
         triggerScriptLoad(tracker);
         expect(document.head.querySelector(RECORDER_SELECTOR)).not.toBeNull();
     });
+
+    it('uses an explicit recorderSrc when provided', () => {
+        VueUmamiPlugin({
+            websiteID: 'test-website-id',
+            allowLocalhost: true,
+            replays: true,
+            recorderSrc: 'https://recorders.example.com/custom-recorder.js'
+        }).install();
+        triggerScriptLoad(document.head.querySelector(TRACKER_SELECTOR) as HTMLScriptElement | null);
+
+        const recorder = document.head.querySelector(RECORDER_SELECTOR) as HTMLScriptElement | null;
+        expect(recorder?.getAttribute('src')).toBe('https://recorders.example.com/custom-recorder.js');
+    });
+
+    it('warns and skips the recorder when recorderSrc is not a valid URL', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        VueUmamiPlugin({
+            websiteID: 'test-website-id',
+            allowLocalhost: true,
+            replays: true,
+            recorderSrc: 'not a url'
+        }).install();
+
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('Invalid recorderSrc'));
+        const tracker = document.head.querySelector(TRACKER_SELECTOR) as HTMLScriptElement | null;
+        expect(tracker).not.toBeNull();
+        triggerScriptLoad(tracker);
+        expect(document.head.querySelector(RECORDER_SELECTOR)).toBeNull();
+    });
+
+    it('applies recorderDataAttributes and ignores non-data-* keys', () => {
+        VueUmamiPlugin({
+            websiteID: 'test-website-id',
+            allowLocalhost: true,
+            replays: true,
+            recorderDataAttributes: {
+                'data-host-url': 'https://stats.example.com',
+                'host-url': 'https://stats.example.com'
+            }
+        }).install();
+        triggerScriptLoad(document.head.querySelector(TRACKER_SELECTOR) as HTMLScriptElement | null);
+
+        const recorder = document.head.querySelector(RECORDER_SELECTOR) as HTMLScriptElement | null;
+        expect(recorder?.getAttribute('data-host-url')).toBe('https://stats.example.com');
+        expect(recorder?.getAttribute('host-url')).toBeNull();
+    });
+
+    it('protects data-website-id and the recorder marker from recorderDataAttributes', () => {
+        VueUmamiPlugin({
+            websiteID: 'test-website-id',
+            allowLocalhost: true,
+            replays: true,
+            recorderDataAttributes: {
+                'data-website-id': 'should-not-apply',
+                'data-umami-plugin-recorder': 'should-not-apply'
+            }
+        }).install();
+        triggerScriptLoad(document.head.querySelector(TRACKER_SELECTOR) as HTMLScriptElement | null);
+
+        const recorder = document.head.querySelector(RECORDER_SELECTOR) as HTMLScriptElement | null;
+        expect(recorder?.getAttribute('data-website-id')).toBe('test-website-id');
+        expect(recorder?.getAttribute('data-umami-plugin-recorder')).toBe('true');
+    });
 });

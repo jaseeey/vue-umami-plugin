@@ -356,7 +356,7 @@ export function VueUmamiPlugin(options: UmamiPluginOptions): { install: () => vo
             if (router) {
                 attachUmamiToRouter(router);
             }
-            onDocumentReady(() => initUmamiScript(scriptSrc, websiteID, extraDataAttributes, autoTrack, debug, recorderSrc, {}));
+            onDocumentReady(() => initUmamiScript(scriptSrc, websiteID, extraDataAttributes, autoTrack, debug, recorderSrc, options.recorderDataAttributes ?? {}));
         }
     };
 }
@@ -469,6 +469,12 @@ function initUmamiRecorder(
     script.src = recorderSrc;
     script.setAttribute(PLUGIN_RECORDER_MARKER_ATTRIBUTE, 'true');
     script.setAttribute('data-website-id', websiteID);
+    for (const [ key, value ] of Object.entries(recorderDataAttributes)) {
+        if (PROTECTED_RECORDER_DATA_ATTRIBUTES.has(key) || !key.startsWith('data-')) {
+            continue;
+        }
+        script.setAttribute(key, value);
+    }
     document.head.appendChild(script);
 }
 
