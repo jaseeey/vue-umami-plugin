@@ -59,6 +59,29 @@ export type UmamiPluginOptions = {
      * @defaultValue `{}`
      */
     extraDataAttributes?: Record<string, string>;
+    /**
+     * When `true`, also injects Umami's session replay recorder script (`recorder.js`) after the
+     * tracker script loads, enabling Umami session replays (v3.1+) and heatmaps (v3.2+), which
+     * share the recorder script. Replay behaviour (sample rate, mask level, max duration, block
+     * selector) is configured per website in the Umami dashboard, not here. The recorder needs the
+     * tracker's session cache, so it only records once a page view or event has been sent (via the
+     * `router` option, auto-tracking, or manual tracking calls).
+     * @defaultValue `false`
+     */
+    replays?: boolean;
+    /**
+     * Explicit URL for the session replay recorder script. Only used when {@link UmamiPluginOptions.replays}
+     * is `true`. Defaults to `recorder.js` in the same directory as {@link UmamiPluginOptions.scriptSrc}.
+     * An invalid URL logs a warning and skips recorder injection; the tracker is unaffected.
+     */
+    recorderSrc?: string;
+    /**
+     * Extra `data-*` attributes applied to the injected recorder script after the defaults (for
+     * example `data-host-url`). `data-website-id` and the recorder's plugin marker attribute cannot
+     * be overridden. Non-`data-*` keys are ignored.
+     * @defaultValue `{}`
+     */
+    recorderDataAttributes?: Record<string, string>;
 }
 
 /**
@@ -176,10 +199,16 @@ declare global {
 
 const PLUGIN_MARKER_ATTRIBUTE = 'data-umami-plugin';
 const PLUGIN_STATE_ATTRIBUTE = 'data-umami-plugin-state';
+const PLUGIN_RECORDER_MARKER_ATTRIBUTE = 'data-umami-plugin-recorder';
 
 const PROTECTED_DATA_ATTRIBUTES: ReadonlySet<string> = new Set([
     'data-website-id',
     PLUGIN_MARKER_ATTRIBUTE
+]);
+
+const PROTECTED_RECORDER_DATA_ATTRIBUTES: ReadonlySet<string> = new Set([
+    'data-website-id',
+    PLUGIN_RECORDER_MARKER_ATTRIBUTE
 ]);
 
 const DEFAULT_MAX_QUEUED_EVENTS = 100;
@@ -255,6 +284,23 @@ function resolveAutoTrack(value: unknown, extraDataAttributes: Record<string, st
     };
 }
 
+function resolveRecorderSrc(scriptSrc: string, recorderSrc: string | undefined): string | null {
+    if (typeof recorderSrc !== 'undefined') {
+        try {
+            return new URL(recorderSrc).toString();
+        } catch {
+            console.warn(`Invalid recorderSrc value (${recorderSrc}); skipping the session replay recorder.`);
+            return null;
+        }
+    }
+    try {
+        return new URL('recorder.js', scriptSrc).toString();
+    } catch {
+        console.warn(`Unable to derive a recorder script URL from scriptSrc (${scriptSrc}); skipping the session replay recorder.`);
+        return null;
+    }
+}
+
 /**
  * Creates a Vue plugin that injects the Umami tracker script and optionally wires SPA page-view tracking through a
  * router.
@@ -304,10 +350,13 @@ export function VueUmamiPlugin(options: UmamiPluginOptions): { install: () => vo
             installState = 'pending';
             setMaxQueuedEvents(options.maxQueuedEvents);
             const debug = options.debug === true;
+            const recorderSrc = options.replays === true
+                ? resolveRecorderSrc(scriptSrc, options.recorderSrc)
+                : null;
             if (router) {
                 attachUmamiToRouter(router);
             }
-            onDocumentReady(() => initUmamiScript(scriptSrc, websiteID, extraDataAttributes, autoTrack, debug));
+            onDocumentReady(() => initUmamiScript(scriptSrc, websiteID, extraDataAttributes, autoTrack, debug, recorderSrc, {}));
         }
     };
 }
@@ -345,7 +394,9 @@ function initUmamiScript(
     websiteID: string,
     extraDataAttributes: Record<string, string>,
     autoTrack: ResolvedAutoTrack,
-    debug: boolean
+    debug: boolean,
+    recorderSrc: string | null,
+    recorderDataAttributes: Record<string, string>
 ): void {
     const existingScript = document.head.querySelector(`script[${PLUGIN_MARKER_ATTRIBUTE}]`) as HTMLScriptElement | null;
     if (existingScript) {
@@ -375,6 +426,9 @@ function initUmamiScript(
             console.log('Umami plugin loaded');
         }
         processQueuedEvents();
+        if (recorderSrc) {
+            initUmamiRecorder(recorderSrc, websiteID, recorderDataAttributes);
+        }
     };
     script.onerror = (): void => {
         installState = 'idle';
@@ -399,6 +453,22 @@ function initUmamiScript(
             script.setAttribute(key, value);
         }
     }
+    document.head.appendChild(script);
+}
+
+function initUmamiRecorder(
+    recorderSrc: string,
+    websiteID: string,
+    recorderDataAttributes: Record<string, string>
+): void {
+    if (document.head.querySelector(`script[${PLUGIN_RECORDER_MARKER_ATTRIBUTE}]`)) {
+        return;
+    }
+    const script: HTMLScriptElement = document.createElement('script');
+    script.defer = true;
+    script.src = recorderSrc;
+    script.setAttribute(PLUGIN_RECORDER_MARKER_ATTRIBUTE, 'true');
+    script.setAttribute('data-website-id', websiteID);
     document.head.appendChild(script);
 }
 

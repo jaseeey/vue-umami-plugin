@@ -27,6 +27,11 @@ const options: UmamiPluginOptions = {
     maxQueuedEvents: 50,
     extraDataAttributes: {
         'data-domains': 'example.com'
+    },
+    replays: true,
+    recorderSrc: 'https://example.com/recorder.js',
+    recorderDataAttributes: {
+        'data-host-url': 'https://stats.example.com'
     }
 };
 
