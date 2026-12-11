@@ -62,7 +62,7 @@ export type UmamiPluginOptions = {
     /**
      * When `true`, also injects Umami's session replay recorder script (`recorder.js`) after the
      * tracker script loads, enabling Umami session replays (v3.1+) and heatmaps (v3.2+), which
-     * share the recorder script. Replay behaviour (sample rate, mask level, max duration, block
+     * share the recorder script. Replay behavior (sample rate, mask level, max duration, block
      * selector) is configured per website in the Umami dashboard, not here. The recorder needs the
      * tracker's session cache, so it only records once a page view or event has been sent (via the
      * `router` option, auto-tracking, or manual tracking calls).
@@ -474,7 +474,7 @@ function initUmamiRecorder(
     script.defer = true;
     script.src = recorderSrc;
     script.onerror = (): void => {
-        console.warn('Umami recorder script failed to load; removing marker so a later install can retry.');
+        console.warn('Umami recorder script failed to load; removing marker so a later install or page reload can retry.');
         script.remove();
     };
     script.setAttribute(PLUGIN_RECORDER_MARKER_ATTRIBUTE, 'true');

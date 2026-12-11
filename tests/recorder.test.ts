@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { VueUmamiPlugin } from '../src/index';
+import { VueUmamiPlugin } from '../src';
 
 const TRACKER_SELECTOR = 'script[data-umami-plugin]';
 const RECORDER_SELECTOR = 'script[data-umami-plugin-recorder]';
@@ -235,7 +235,7 @@ describe('session replay recorder', () => {
     it('injects the recorder from a second module instance reusing the shared tracker', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         vi.resetModules();
-        const firstModule = await import('../src/index');
+        const firstModule = await import('../src');
         firstModule.VueUmamiPlugin({
             websiteID: 'test-website-id',
             allowLocalhost: true
@@ -243,7 +243,7 @@ describe('session replay recorder', () => {
         triggerScriptLoad(document.head.querySelector(TRACKER_SELECTOR) as HTMLScriptElement | null);
 
         vi.resetModules();
-        const secondModule = await import('../src/index');
+        const secondModule = await import('../src');
         secondModule.VueUmamiPlugin({
             websiteID: 'test-website-id',
             allowLocalhost: true,
@@ -259,7 +259,7 @@ describe('session replay recorder', () => {
     it('keeps the first recorder when a second module instance also requests one', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         vi.resetModules();
-        const firstModule = await import('../src/index');
+        const firstModule = await import('../src');
         firstModule.VueUmamiPlugin({
             websiteID: 'test-website-id',
             allowLocalhost: true,
@@ -269,7 +269,7 @@ describe('session replay recorder', () => {
         triggerScriptLoad(document.head.querySelector(TRACKER_SELECTOR) as HTMLScriptElement | null);
 
         vi.resetModules();
-        const secondModule = await import('../src/index');
+        const secondModule = await import('../src');
         secondModule.VueUmamiPlugin({
             websiteID: 'test-website-id',
             allowLocalhost: true,
