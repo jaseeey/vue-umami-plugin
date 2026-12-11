@@ -404,10 +404,16 @@ function initUmamiScript(
         installState = isLoaded ? 'loaded' : 'pending';
         if (isLoaded) {
             processQueuedEvents();
+            if (recorderSrc) {
+                initUmamiRecorder(recorderSrc, websiteID, recorderDataAttributes);
+            }
         } else {
             existingScript.addEventListener('load', (): void => {
                 installState = 'loaded';
                 processQueuedEvents();
+                if (recorderSrc) {
+                    initUmamiRecorder(recorderSrc, websiteID, recorderDataAttributes);
+                }
             }, { once: true });
             existingScript.addEventListener('error', (): void => {
                 installState = 'idle';
@@ -467,6 +473,10 @@ function initUmamiRecorder(
     const script: HTMLScriptElement = document.createElement('script');
     script.defer = true;
     script.src = recorderSrc;
+    script.onerror = (): void => {
+        console.warn('Umami recorder script failed to load; removing marker so a later install can retry.');
+        script.remove();
+    };
     script.setAttribute(PLUGIN_RECORDER_MARKER_ATTRIBUTE, 'true');
     script.setAttribute('data-website-id', websiteID);
     for (const [ key, value ] of Object.entries(recorderDataAttributes)) {
