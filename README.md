@@ -6,19 +6,44 @@ views and events.
 
 This plugin is not an official Umami library.
 
+## Contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+  - [Tracking page views](#tracking-page-views)
+  - [Tracking events](#tracking-events)
+  - [Declarative event tracking](#declarative-event-tracking)
+  - [Identifying sessions](#identifying-sessions)
+  - [TypeScript](#typescript)
+- [Single-page application tracking](#single-page-application-tracking)
+- [Tracker configuration](#tracker-configuration)
+  - [Available attributes](#available-attributes)
+  - [Plugin-specific behaviour](#plugin-specific-behaviour)
+  - [Performance tracking (Core Web Vitals)](#performance-tracking-core-web-vitals)
+  - [Modifying or filtering payloads (`data-before-send`)](#modifying-or-filtering-payloads-data-before-send)
+  - [Excluding your own visits](#excluding-your-own-visits)
+- [Session replays and heatmaps](#session-replays-and-heatmaps)
+  - [Privacy considerations](#privacy-considerations)
+- [API reference](#api-reference)
+- [Build and packaging](#build-and-packaging)
+- [Contributions](#contributions)
+- [License](#license)
+
 ## Features
 
-- **Automatic Page Tracking:** Automatically track page views through your
+- **Automatic page tracking:** Automatically track page views through your
   Vue router.
-- **Event Tracking:** Easily track custom events with minimal configuration.
-- **Lazy Loading:** The Umami script is loaded only when the document is
+- **Event tracking:** Easily track custom events with minimal configuration.
+- **Lazy loading:** The Umami script is loaded only when the document is
   ready, ensuring minimal impact on performance.
-- **Queue System:** Events are queued until the Umami script is loaded, with
+- **Queue system:** Events are queued until the Umami script is loaded, with
   the oldest items dropped once the configurable queue limit is reached.
-- **Full Tracker Configuration:** Forward any Umami tracker option (custom
+- **Full tracker configuration:** Forward any Umami tracker option (custom
   host, allowed domains, Core Web Vitals performance tracking, and more) to
   the injected script via `extraDataAttributes`.
-- **Session Replays:** Opt-in injection of Umami's session replay recorder
+- **Session replays:** Opt-in injection of Umami's session replay recorder
   for replays and heatmaps, with its own source and attribute configuration.
 
 ## Requirements
@@ -88,7 +113,7 @@ app.use(
         // including calls queued before installation.
         // maxQueuedEvents: 100,
         // Optionally forward any Umami tracker option to the injected
-        // <script> tag. See the "Tracker Configuration" section below and
+        // <script> tag. See the "Tracker configuration" section below and
         // https://docs.umami.is/docs/tracker-configuration
         // extraDataAttributes: {
         //     'data-host-url': 'https://stats.mywebsite.com',
@@ -101,7 +126,7 @@ app.use(
 app.use(router).mount('#app');
 ```
 
-### Tracking Page Views
+### Tracking page views
 
 To track a page view manually, for example when you are not using Vue Router:
 
@@ -111,7 +136,7 @@ import { trackUmamiPageView } from '@jaseeey/vue-umami-plugin';
 trackUmamiPageView({ url: '/checkout', title: 'Checkout' });
 ```
 
-### Tracking Events
+### Tracking events
 
 To track custom events:
 
@@ -121,7 +146,7 @@ import { trackUmamiEvent } from '@jaseeey/vue-umami-plugin';
 trackUmamiEvent('button-click', { buttonName: 'subscribe' });
 ```
 
-### Declarative Event Tracking
+### Declarative event tracking
 
 Instead of calling `trackUmamiEvent` from your code, you can add a
 `data-umami-event` attribute to any element and let Umami record the click:
@@ -160,7 +185,7 @@ stored as strings.
 > navigation and performs a full page load instead of letting Vue Router
 > handle it.
 
-### Identifying Sessions
+### Identifying sessions
 
 ```javascript
 import { identifyUmamiSession } from '@jaseeey/vue-umami-plugin';
@@ -231,7 +256,24 @@ integration; it would not remove the need for that package to resolve when
 publishing or consuming types that re-export `Router`. Structural types avoid
 that trade-off for this narrow integration.
 
-## Tracker Configuration
+## Single-page application tracking
+
+The plugin defaults to `autoTrack: false` so Vue Router integration (via
+`router.afterEach`) remains the single source of truth for page views. This is
+the recommended configuration for most single-page applications.
+
+If you prefer Umami's built-in auto-tracking, consider the tradeoffs:
+
+- **With a router:** keep `autoTrack: false`. The plugin forwards every
+  `afterEach` navigation, including browser history and hash navigation, so it
+  has complete SPA coverage. If you set `autoTrack: true` as well, the router
+  hook remains active to avoid missed page views, but Umami may also record
+  History API navigation and duplicate those views.
+- **Without a router:** either set `autoTrack: true` and let Umami handle
+  navigation via the History API, or keep `autoTrack: false` and call
+  `trackUmamiPageView()` manually at navigation points.
+
+## Tracker configuration
 
 This plugin injects Umami's tracking `<script>` for you. Every option from the
 official [Umami tracker configuration](https://docs.umami.is/docs/tracker-configuration)
@@ -443,24 +485,7 @@ Session recordings capture the rendered DOM. Before enabling replays:
   option, and gate or scrub payloads in your own code. The plugin deliberately
   leaves that application-specific privacy logic to you.
 
-## Single-page application tracking
-
-The plugin defaults to `autoTrack: false` so Vue Router integration (via
-`router.afterEach`) remains the single source of truth for page views. This is
-the recommended configuration for most single-page applications.
-
-If you prefer Umami's built-in auto-tracking, consider the tradeoffs:
-
-- **With a router**: keep `autoTrack: false`. The plugin forwards every
-  `afterEach` navigation, including browser history and hash navigation, so it
-  has complete SPA coverage. If you set `autoTrack: true` as well, the router
-  hook remains active to avoid missed page views, but Umami may also record
-  History API navigation and duplicate those views.
-- **Without a router**: either set `autoTrack: true` and let Umami handle
-  navigation via the History API, or keep `autoTrack: false` and call
-  `trackUmamiPageView()` manually at navigation points.
-
-## API Reference
+## API reference
 
 ### `VueUmamiPlugin(options)`
 
@@ -490,7 +515,7 @@ Initializes the Umami tracking plugin with specified options.
           `<script>` element. These are applied after the default attributes; `data-auto-track` can be overridden here
           only when `autoTrack` is not explicitly set, while `data-website-id` is always taken from `websiteID` and
           cannot be overridden. Non-`data-*` keys are ignored. Defaults to `{}`. See [Tracker
-          Configuration](#tracker-configuration) for the supported options and examples.
+          configuration](#tracker-configuration) for the supported options and examples.
         - `replays` (Boolean, optional): When `true`, injects Umami's session replay recorder (`recorder.js`) after the
           tracker loads, enabling session replays (Umami v3.1+) and heatmaps (v3.2+). Replay settings (sample rate,
           mask level, max duration, block selector) are configured per website in the Umami dashboard. Default:
@@ -537,7 +562,7 @@ Identifies a user session with Umami.
     - `id` (String, optional): A custom identifier for the session.
     - `sessionData` (Object): The session data to identify.
 
-## Build and Packaging
+## Build and packaging
 
 ```bash
 npm run build
