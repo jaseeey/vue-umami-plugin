@@ -410,9 +410,9 @@ configured independently: turning one off never affects the other.
 Replay behaviour is configured per website in the Umami dashboard, not in your
 app: open **Websites → (your site) → Replays & Heatmaps**, enable Replays
 and/or Heatmaps, and set the sample rate (default `0.15`), mask level
-(`moderate` masks input fields, `strict` masks all text), max duration
-(default 5 minutes), and a CSS block selector for elements that should never be
-recorded.
+(`moderate` masks all input fields, `strict` masks all inputs and text), max
+duration (default 5 minutes), and a CSS block selector for elements that
+should never be recorded.
 
 > **Important:** the recorder needs an active tracker session. It waits for the
 > tracker's session cache, which is only established once a page view or event
