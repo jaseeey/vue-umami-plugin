@@ -1,17 +1,25 @@
 # Vue Umami Plugin
 
-The Vue Umami Plugin integrates Umami analytics by loading the library and injecting it into your application's DOM, allowing you to easily track page views and events.
+The Vue Umami Plugin integrates Umami analytics by loading the library and
+injecting it into your application's DOM, allowing you to easily track page
+views and events.
 
 This plugin is not an official Umami library.
 
 ## Features
 
-- **Automatic Page Tracking:** Automatically track page views through your Vue router.
+- **Automatic Page Tracking:** Automatically track page views through your
+  Vue router.
 - **Event Tracking:** Easily track custom events with minimal configuration.
-- **Lazy Loading:** The Umami script is loaded only when the document is ready, ensuring minimal impact on performance.
-- **Queue System:** Events are queued until the Umami script is loaded, with the oldest items dropped once the configurable queue limit is reached.
-- **Full Tracker Configuration:** Forward any Umami tracker option (custom host, allowed domains, Core Web Vitals performance tracking, and more) to the injected script via `extraDataAttributes`.
-- **Session Replays:** Opt-in injection of Umami's session replay recorder for replays and heatmaps, with its own source and attribute configuration.
+- **Lazy Loading:** The Umami script is loaded only when the document is
+  ready, ensuring minimal impact on performance.
+- **Queue System:** Events are queued until the Umami script is loaded, with
+  the oldest items dropped once the configurable queue limit is reached.
+- **Full Tracker Configuration:** Forward any Umami tracker option (custom
+  host, allowed domains, Core Web Vitals performance tracking, and more) to
+  the injected script via `extraDataAttributes`.
+- **Session Replays:** Opt-in injection of Umami's session replay recorder
+  for replays and heatmaps, with its own source and attribute configuration.
 
 ## Requirements
 
@@ -45,7 +53,8 @@ Avoid importing from `dist/esm` or `dist/cjs` directly.
 
 ## Usage
 
-To use the Vue Umami Plugin in your project, import it and use it within your Vue application setup:
+To use the Vue Umami Plugin in your project, import it and use it within your
+Vue application setup:
 
 ```javascript
 import { createApp } from 'vue';
@@ -248,25 +257,25 @@ The most commonly used options are listed below. See the
 [official documentation](https://docs.umami.is/docs/tracker-configuration) for
 the complete list.
 
-| Attribute             | Description                                                                                  | Since   |
-|-----------------------|----------------------------------------------------------------------------------------------|---------|
-| `data-host-url`       | Send tracking data to a custom Umami host instead of where the script is served from.        | v2.0    |
-| `data-domains`        | Comma-separated list of domains the tracker is allowed to run on.                             | v2.0    |
-| `data-auto-track`     | Enable/disable Umami's built-in automatic tracking. **Defaults to `"false"`** (see below).   | v2.0    |
-| `data-auto-pageview`  | Disable automatic page view sends while keeping the rest of the tracker initialized (for example click tracking and performance). | v3.2    |
-| `data-tag`            | Group events under a named tag for filtering and A/B testing.                                 | v2.11   |
-| `data-exclude-search` | Omit URL search/query parameters from collected URLs.                                         | v2.11   |
-| `data-exclude-hash`   | Omit URL hash fragments from collected URLs.                                                  | v2.16   |
-| `data-do-not-track`   | Respect the visitor's browser Do Not Track setting.                                           | v2.17   |
-| `data-before-send`    | Name of a global function called to inspect, modify, or cancel each payload before it's sent. | v2.18   |
-| `data-performance`    | Collect [Core Web Vitals](https://web.dev/articles/vitals) from your visitors' browsers.     | **v3.1** |
-| `data-distinct-id`      | Set a distinct ID for the visitor when the page loads, tying the first page view to the user. | v3.4    |
-| `data-salt`             | Value mixed into the server's session salt; changing it starts new sessions.                   | v3.5    |
-| `data-salt-rotation`    | Rotate the session salt automatically (`hourly`, `daily`, `weekly`, or `monthly`).             | v3.5    |
-| `data-errors`           | Capture uncaught JavaScript exceptions and unhandled promise rejections.                       | v3.5    |
-| `data-release`          | Release or version attached to captured errors (requires `data-errors`).                       | v3.5    |
-| `data-environment`      | Environment attached to captured errors; defaults to `production` (requires `data-errors`).    | v3.5    |
-| `data-fetch-credentials`| `credentials` mode (`omit` by default, or `include`) for tracker requests.                     | v3.0.1  |
+| Attribute                | Description                                                                                                                       | Since  |
+|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------|--------|
+| `data-host-url`          | Send tracking data to a custom Umami host instead of where the script is served from.                                             | v2.0   |
+| `data-domains`           | Comma-separated list of domains the tracker is allowed to run on.                                                                 | v2.0   |
+| `data-auto-track`        | Enable/disable Umami's built-in automatic tracking. **Defaults to `"false"`** (see below).                                        | v2.0   |
+| `data-auto-pageview`     | Disable automatic page view sends while keeping the rest of the tracker initialized (for example click tracking and performance). | v3.2   |
+| `data-tag`               | Group events under a named tag for filtering and A/B testing.                                                                     | v2.11  |
+| `data-exclude-search`    | Omit URL search/query parameters from collected URLs.                                                                             | v2.11  |
+| `data-exclude-hash`      | Omit URL hash fragments from collected URLs.                                                                                      | v2.16  |
+| `data-do-not-track`      | Respect the visitor's browser Do Not Track setting.                                                                               | v2.17  |
+| `data-before-send`       | Name of a global function called to inspect, modify, or cancel each payload before it's sent.                                     | v2.18  |
+| `data-performance`       | Collect [Core Web Vitals](https://web.dev/articles/vitals) from your visitors' browsers.                                          | v3.1   |
+| `data-distinct-id`       | Set a distinct ID for the visitor when the page loads, tying the first page view to the user.                                     | v3.4   |
+| `data-salt`              | Value mixed into the server's session salt; changing it starts new sessions.                                                      | v3.5   |
+| `data-salt-rotation`     | Rotate the session salt automatically (`hourly`, `daily`, `weekly`, or `monthly`).                                                | v3.5   |
+| `data-errors`            | Capture uncaught JavaScript exceptions and unhandled promise rejections.                                                          | v3.5   |
+| `data-release`           | Release or version attached to captured errors (requires `data-errors`).                                                          | v3.5   |
+| `data-environment`       | Environment attached to captured errors; defaults to `production` (requires `data-errors`).                                       | v3.5   |
+| `data-fetch-credentials` | `credentials` mode (`omit` by default, or `include`) for tracker requests.                                                        | v3.0.1 |
 
 > **Note:** Values are always strings, so booleans must be passed as `'true'` or
 > `'false'`, e.g. `'data-do-not-track': 'true'`.
@@ -436,12 +445,20 @@ Session recordings capture the rendered DOM. Before enabling replays:
 
 ## Single-page application tracking
 
-The plugin defaults to `autoTrack: false` so Vue Router integration (via `router.afterEach`) remains the single source of truth for page views. This is the recommended configuration for most single-page applications.
+The plugin defaults to `autoTrack: false` so Vue Router integration (via
+`router.afterEach`) remains the single source of truth for page views. This is
+the recommended configuration for most single-page applications.
 
 If you prefer Umami's built-in auto-tracking, consider the tradeoffs:
 
-- **With a router**: keep `autoTrack: false`. The plugin forwards every `afterEach` navigation, including browser history and hash navigation, so it has complete SPA coverage. If you set `autoTrack: true` as well, the router hook remains active to avoid missed page views, but Umami may also record History API navigation and duplicate those views.
-- **Without a router**: either set `autoTrack: true` and let Umami handle navigation via the History API, or keep `autoTrack: false` and call `trackUmamiPageView()` manually at navigation points.
+- **With a router**: keep `autoTrack: false`. The plugin forwards every
+  `afterEach` navigation, including browser history and hash navigation, so it
+  has complete SPA coverage. If you set `autoTrack: true` as well, the router
+  hook remains active to avoid missed page views, but Umami may also record
+  History API navigation and duplicate those views.
+- **Without a router**: either set `autoTrack: true` and let Umami handle
+  navigation via the History API, or keep `autoTrack: false` and call
+  `trackUmamiPageView()` manually at navigation points.
 
 ## API Reference
 
@@ -452,13 +469,28 @@ Initializes the Umami tracking plugin with specified options.
 - **Parameters**
     - `options` (Object):
         - `websiteID` (String): The Umami website ID required for tracking.
-        - `scriptSrc` (String, optional): Custom URL for the Umami script source, default: `https://us.umami.is/script.js`
-        - `router` (`UmamiRouterLike`, optional): A router-compatible object that exposes `afterEach` and navigates to routes with `fullPath` (typically a Vue Router instance). Typed structurally so this package does not depend on or pin a `vue-router` version; see [Why `router` uses structural types](#why-router-uses-structural-types-umamirouterlike).
+        - `scriptSrc` (String, optional): Custom URL for the Umami script source,
+          default: `https://us.umami.is/script.js`
+        - `router` (`UmamiRouterLike`, optional): A router-compatible object that exposes `afterEach` and navigates
+          to routes with `fullPath` (typically a Vue Router instance). Typed structurally so this package does not
+          depend on or pin a `vue-router` version; see [Why `router` uses structural
+          types](#why-router-uses-structural-types-umamirouterlike).
         - `allowLocalhost` (Boolean, optional): Whether to allow tracking on localhost, default: `false`
-        - `autoTrack` (Boolean, optional): Enables Umami's built-in auto-tracking by setting `data-auto-track="true"` on the injected script. When a `router` is also provided, the plugin continues to forward every route change so browser history and hash navigation are not missed; native auto-tracking may therefore duplicate History API page views. Default: `false`. See [Single-page application tracking](#single-page-application-tracking) for guidance.
-        - `debug` (Boolean, optional): Logs successful plugin load events to the console when set to `true`. Default: `false`.
-        - `maxQueuedEvents` (Number, optional): Maximum number of queued calls kept while `window.umami` is unavailable. Oldest items are dropped when the limit is reached, including if installation lowers the cap below calls already queued. Default: `100`.
-        - `extraDataAttributes` (Object, optional): Additional `data-*` attributes to apply to the injected Umami `<script>` element. These are applied after the default attributes; `data-auto-track` can be overridden here only when `autoTrack` is not explicitly set, while `data-website-id` is always taken from `websiteID` and cannot be overridden. Non-`data-*` keys are ignored. Defaults to `{}`. See [Tracker Configuration](#tracker-configuration) for the supported options and examples.
+        - `autoTrack` (Boolean, optional): Enables Umami's built-in auto-tracking by setting
+          `data-auto-track="true"` on the injected script. When a `router` is also provided, the plugin continues to
+          forward every route change so browser history and hash navigation are not missed; native auto-tracking may
+          therefore duplicate History API page views. Default: `false`. See [Single-page application
+          tracking](#single-page-application-tracking) for guidance.
+        - `debug` (Boolean, optional): Logs successful plugin load events to the console when set to `true`.
+          Default: `false`.
+        - `maxQueuedEvents` (Number, optional): Maximum number of queued calls kept while `window.umami` is
+          unavailable. Oldest items are dropped when the limit is reached, including if installation lowers the cap
+          below calls already queued. Default: `100`.
+        - `extraDataAttributes` (Object, optional): Additional `data-*` attributes to apply to the injected Umami
+          `<script>` element. These are applied after the default attributes; `data-auto-track` can be overridden here
+          only when `autoTrack` is not explicitly set, while `data-website-id` is always taken from `websiteID` and
+          cannot be overridden. Non-`data-*` keys are ignored. Defaults to `{}`. See [Tracker
+          Configuration](#tracker-configuration) for the supported options and examples.
         - `replays` (Boolean, optional): When `true`, injects Umami's session replay recorder (`recorder.js`) after the
           tracker loads, enabling session replays (Umami v3.1+) and heatmaps (v3.2+). Replay settings (sample rate,
           mask level, max duration, block selector) are configured per website in the Umami dashboard. Default:
@@ -470,16 +502,23 @@ Initializes the Umami tracking plugin with specified options.
           script (for example `data-host-url`). `data-website-id` and the recorder's plugin marker cannot be
           overridden; non-`data-*` keys are ignored. Defaults to `{}`.
 
-Invalid `autoTrack` values are treated as `false`, and invalid `maxQueuedEvents` values fall back to the default limit of `100`.
+Invalid `autoTrack` values are treated as `false`, and invalid
+`maxQueuedEvents` values fall back to the default limit of `100`.
 
-Repeated successful installs keep the existing tracker configuration. A later install can attach a different router for another Vue root, but it does not inject a second script or change the first tracker configuration. If the Umami script fails to load, you can call `install()` again to retry with updated options.
+Repeated successful installs keep the existing tracker configuration. A later
+install can attach a different router for another Vue root, but it does not
+inject a second script or change the first tracker configuration. If the Umami
+script fails to load, you can call `install()` again to retry with updated
+options.
 
 ### `trackUmamiPageView(options)`
 
-Manually tracks a page view with Umami, useful when you are not using Vue Router or need to trigger a view outside normal navigation.
+Manually tracks a page view with Umami, useful when you are not using Vue
+Router or need to trigger a view outside normal navigation.
 
 - **Parameters**
-    - `options` (Object, optional): A partial page view payload that can override values such as `url`, `title`, `referrer`, `tag`, or `id`.
+    - `options` (Object, optional): A partial page view payload that can override values such as `url`, `title`,
+      `referrer`, `tag`, or `id`.
 
 ### `trackUmamiEvent(event, eventParams)`
 
@@ -487,7 +526,8 @@ Sends a custom tracking event to Umami.
 
 - **Parameters**
     - `event` (String): The name of the event to track.
-    - `eventParams` (Object, optional): Additional data to attach to the event, for example the name of the button clicked or the action taken.
+    - `eventParams` (Object, optional): Additional data to attach to the event, for example the name of the button
+      clicked or the action taken.
 
 ### `identifyUmamiSession(sessionData)` / `identifyUmamiSession(id, sessionData?)`
 
@@ -520,7 +560,8 @@ npm run prepack
 npm pack
 ```
 
-`prepack` runs the full build automatically before `npm pack`/`npm publish`, ensuring tarballs always contain fresh ESM + CJS outputs.
+`prepack` runs the full build automatically before `npm pack`/`npm publish`,
+ensuring tarballs always contain fresh ESM + CJS outputs.
 
 ## Contributions
 
@@ -530,4 +571,5 @@ from the plugin, a pull request adding it is welcome.
 
 ## License
 
-This project is licensed under the MIT License, see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License, see the [LICENSE](LICENSE)
+file for details.
