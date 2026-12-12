@@ -459,9 +459,16 @@ Initializes the Umami tracking plugin with specified options.
         - `debug` (Boolean, optional): Logs successful plugin load events to the console when set to `true`. Default: `false`.
         - `maxQueuedEvents` (Number, optional): Maximum number of queued calls kept while `window.umami` is unavailable. Oldest items are dropped when the limit is reached, including if installation lowers the cap below calls already queued. Default: `100`.
         - `extraDataAttributes` (Object, optional): Additional `data-*` attributes to apply to the injected Umami `<script>` element. These are applied after the default attributes; `data-auto-track` can be overridden here only when `autoTrack` is not explicitly set, while `data-website-id` is always taken from `websiteID` and cannot be overridden. Non-`data-*` keys are ignored. Defaults to `{}`. See [Tracker Configuration](#tracker-configuration) for the supported options and examples.
-        - `replays` (Boolean, optional): When `true`, injects Umami's session replay recorder (`recorder.js`) after the tracker loads, enabling session replays (Umami v3.1+) and heatmaps (v3.2+). Replay settings (sample rate, mask level, max duration, block selector) are configured per website in the Umami dashboard. Default: `false`. See [Session replays and heatmaps](#session-replays-and-heatmaps).
-        - `recorderSrc` (String, optional): Explicit recorder script URL; only used when `replays` is `true`. Defaults to `recorder.js` in the same directory as `scriptSrc`. An invalid URL logs a warning and skips recorder injection.
-        - `recorderDataAttributes` (Object, optional): Extra `data-*` attributes applied to the injected recorder script (for example `data-host-url`). `data-website-id` and the recorder's plugin marker cannot be overridden; non-`data-*` keys are ignored. Defaults to `{}`.
+        - `replays` (Boolean, optional): When `true`, injects Umami's session replay recorder (`recorder.js`) after the
+          tracker loads, enabling session replays (Umami v3.1+) and heatmaps (v3.2+). Replay settings (sample rate,
+          mask level, max duration, block selector) are configured per website in the Umami dashboard. Default:
+          `false`. See [Session replays and heatmaps](#session-replays-and-heatmaps).
+        - `recorderSrc` (String, optional): Explicit recorder script URL; only used when `replays` is `true`. Defaults
+          to `recorder.js` in the same directory as `scriptSrc`. An invalid URL logs a warning and skips recorder
+          injection.
+        - `recorderDataAttributes` (Object, optional): Extra `data-*` attributes applied to the injected recorder
+          script (for example `data-host-url`). `data-website-id` and the recorder's plugin marker cannot be
+          overridden; non-`data-*` keys are ignored. Defaults to `{}`.
 
 Invalid `autoTrack` values are treated as `false`, and invalid `maxQueuedEvents` values fall back to the default limit of `100`.
 
