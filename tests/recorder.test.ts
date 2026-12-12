@@ -24,6 +24,14 @@ function triggerScriptLoad(script: HTMLScriptElement | null): void {
     onload.call(script, new Event('load'));
 }
 
+function dispatchScriptLoad(script: HTMLScriptElement | null): void {
+    expect(script).not.toBeNull();
+    if (!script) {
+        throw new Error('Expected the script to exist.');
+    }
+    script.dispatchEvent(new Event('load'));
+}
+
 describe('session replay recorder', () => {
 
     beforeEach(() => {
@@ -280,5 +288,34 @@ describe('session replay recorder', () => {
         expect(document.head.querySelectorAll(RECORDER_SELECTOR)).toHaveLength(1);
         expect(document.head.querySelector(RECORDER_SELECTOR)?.getAttribute('src'))
             .toBe('https://first.example.com/recorder.js');
+    });
+
+    it('injects the recorder when the shared tracker loads after a second module install', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        vi.resetModules();
+        const firstModule = await import('../src');
+        firstModule.VueUmamiPlugin({
+            websiteID: 'test-website-id',
+            allowLocalhost: true
+        }).install();
+
+        const tracker = document.head.querySelector(TRACKER_SELECTOR) as HTMLScriptElement | null;
+        expect(tracker).not.toBeNull();
+
+        vi.resetModules();
+        const secondModule = await import('../src');
+        secondModule.VueUmamiPlugin({
+            websiteID: 'test-website-id',
+            allowLocalhost: true,
+            replays: true,
+            recorderSrc: 'https://second.example.com/recorder.js'
+        }).install();
+        expect(document.head.querySelector(RECORDER_SELECTOR)).toBeNull();
+
+        dispatchScriptLoad(tracker);
+
+        expect(document.head.querySelectorAll(RECORDER_SELECTOR)).toHaveLength(1);
+        expect(document.head.querySelector(RECORDER_SELECTOR)?.getAttribute('src'))
+            .toBe('https://second.example.com/recorder.js');
     });
 });
