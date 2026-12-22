@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-22
+
+### Added
+
+- `replays` option to inject Umami's session replay recorder (`recorder.js`)
+  after the tracker loads, enabling session replays (Umami v3.1+) and heatmaps
+  (Umami v3.2+); disabled by default
+- `recorderSrc` option to load the recorder from a custom URL instead of the
+  `scriptSrc` directory
+- `recorderDataAttributes` option to pass extra `data-*` attributes to the
+  recorder script
+- README: session replay and heatmap setup, including privacy considerations
+
+### Changed
+
+- README: added a contents list and made headings and formatting consistent
+- Development dependencies: updated jsdom to 31.3.0, TypeScript to 7.1.2, and
+  Vue to 3.5.48
+
+### Fixed
+
+- Bundler tests: the Vite client build check no longer fails when Vite
+  optimizes away unused plugin code
+
 ## [1.7.3] - 2026-11-30
 
 ### Changed
