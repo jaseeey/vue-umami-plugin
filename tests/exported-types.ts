@@ -1,5 +1,7 @@
 import {
-    VueUmamiPlugin,
+    identifyUmamiSession,
+    trackUmamiEvent,
+    trackUmamiPageView,
     type UmamiPluginOptions,
     type UmamiRouteLike,
     type UmamiRouterLike,
@@ -8,10 +10,8 @@ import {
     type UmamiTrackPageViewOptions,
     type UmamiTrackSessionData,
     type UmamiTrackSessionIdentifier,
-    trackUmamiEvent,
-    trackUmamiPageView,
-    identifyUmamiSession
-} from '../src/index';
+    VueUmamiPlugin
+} from '../src';
 
 const router: UmamiRouterLike = {
     afterEach: (_handler: (to: UmamiRouteLike) => void) => undefined
@@ -27,6 +27,11 @@ const options: UmamiPluginOptions = {
     maxQueuedEvents: 50,
     extraDataAttributes: {
         'data-domains': 'example.com'
+    },
+    replays: true,
+    recorderSrc: 'https://example.com/recorder.js',
+    recorderDataAttributes: {
+        'data-host-url': 'https://stats.example.com'
     }
 };
 

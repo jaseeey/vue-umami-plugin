@@ -97,6 +97,8 @@ export function createBundlerTestContext(options = {}) {
 import type { UmamiPluginOptions } from '@jaseeey/vue-umami-plugin';
 
 const options: UmamiPluginOptions = { websiteID: 'test-123' };
+// Expose the imports so bundlers cannot fold the typeof checks and drop the plugin.
+Object.assign(globalThis, { VueUmamiPlugin, trackUmamiPageView });
 console.log('loaded', typeof VueUmamiPlugin, typeof trackUmamiPageView, options.websiteID);
 `);
 
